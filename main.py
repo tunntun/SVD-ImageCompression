@@ -1,6 +1,12 @@
 from utils.loadGrayscaleImage import loadGrayScaleImage
+from SVD.formSymmetricMatrix import computeMatrixB
 
 TEST_PATH = './input/testImage.png'
 SIZE = 256
-imageMatrix = loadGrayScaleImage(TEST_PATH, SIZE)
-print(imageMatrix)
+
+A = loadGrayScaleImage(TEST_PATH, SIZE)
+
+B = computeMatrixB(A)
+
+print("A shape:", A.shape)
+print("B shape:", B.shape)
