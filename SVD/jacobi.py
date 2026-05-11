@@ -1,6 +1,7 @@
 import numpy as np
 
 MAX_ITERATIONS = 10000
+
 def jacobiEigenDecomposition(A: np.ndarray, tolerance: float = 1e-10) -> tuple[np.ndarray, np.ndarray]:
   temp = A.copy().astype(float)
   dimension = temp.shape[0]

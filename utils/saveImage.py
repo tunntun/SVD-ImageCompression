@@ -2,7 +2,7 @@ from PIL import Image
 import numpy as np
 import os
 
-OUT_PATH = 'output/compressed/'
+OUT_PATH = 'output/'
 
 def saveImage(matrix: np.ndarray, filename: str) -> None:
   path = OUT_PATH + filename

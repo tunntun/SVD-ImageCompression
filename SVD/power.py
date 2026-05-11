@@ -2,7 +2,6 @@ import numpy as np
 
 MAX_ITERATIONS = 10000
 
-
 def powerIteration(
     A: np.ndarray,
     tolerance: float = 1e-10

@@ -1,4 +1,5 @@
 import numpy as np
+
 def computeLeftSingularVectors(A:np.ndarray, V, singularValues):
   U_columns = []
 
