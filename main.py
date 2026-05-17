@@ -184,3 +184,12 @@ denoiseDf["k_optimal"] = bestK
 denoiseDf.to_csv("output/denoise_results.csv", index=False)
 
 print("Saved: output/denoise_results.csv")
+
+plotMetric(
+  denoiseDf['k'],
+  denoiseDf['PSNR_denoised'],
+  'k',
+  'PSNR (dB)',
+  'Denoising: PSNR vs k',
+  './output/plots/denoising_psnr_vs_k.png'
+)
