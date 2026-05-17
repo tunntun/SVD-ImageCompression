@@ -176,3 +176,11 @@ saveImage(bestImage, f"denoising/best_sigma010_k{bestK}.png")
 
 print("Best k:", bestK)
 print("Best PSNR:", bestPSNR)
+
+denoiseDf = pd.DataFrame(denoiseResults)
+
+denoiseDf["k_optimal"] = bestK
+
+denoiseDf.to_csv("output/denoise_results.csv", index=False)
+
+print("Saved: output/denoise_results.csv")
