@@ -21,20 +21,25 @@ TEST_PATH = './input/testImage.png'
 SIZE = 256
 results = []
 
+# Load the input image as a grayscale matrix and normalized.
 A = loadGrayScaleImage(TEST_PATH, SIZE)
 
+# Build the symmetric matrix B=A^TA
 B = computeMatrixB(A)
 
+# Full eigen decomposition with the Jacobi method.
 jacobiEigenvalues, jacobiEigenvectors = jacobiEigenDecomposition(B)
 
 singularValues = np.sqrt(np.maximum(jacobiEigenvalues, 0))
 
+# Convert eigenvectors of A^T A into the SVD factors A = U Sigma V^T.
 V = jacobiEigenvectors
 U = computeLeftSingularVectors(A,V,singularValues)
 VT = V.T
 
 k_values = [5, 10, 20, 50, 100, 200]
 
+# Reconstruct images from k_values and analyze MSE and Frobenius and save output/results.csv
 for k in k_values:
   A_k = reconstructRankK(U, singularValues, VT, k)
   filename = f'compressed/jacobi/compressed_k{k}.png'
@@ -52,14 +57,16 @@ for k in k_values:
     'quality_level': quality
   })
 
-# Power Method
+# Power Method: Second eigen decomposition methods
 powerEigenvalues, powerEigenvectors = powerEigenDecomposition(B, k=max(k_values))
 
 powerSingularValues = np.sqrt(np.maximum(powerEigenvalues, 0))
+# Convert eigenvectors of A^T A into the SVD factors A = U Sigma V^T for power method
 powerV = powerEigenvectors
 powerU = computeLeftSingularVectors(A, powerV, powerSingularValues)
 powerVT = powerV.T
 
+# Reconstruct images from k_values and analyze MSE and Frobenius and append output/result.csv
 for k in k_values:
   A_k = reconstructRankK(powerU, powerSingularValues, powerVT, k)
   filename = f'compressed/power/compressed_k{k}.png'
@@ -78,13 +85,15 @@ for k in k_values:
   })
 
 resultsDf = pd.DataFrame(results)
+
+# Save the numeric comparison between Jacobi and power-method compression.
 resultsDf.to_csv('./output/results.csv', index=False)
 
 print('Saved: ./output/results.csv')
 
 jacobiDf = resultsDf[resultsDf['method'] == 'jacobi']
 powerDf = resultsDf[resultsDf['method'] == 'power']
-
+# plot the MSE & Frobenius for Jacobi and Power method
 plotMetric(
   jacobiDf['k'],
   jacobiDf['MSE'],
@@ -124,16 +133,21 @@ plotMetric(
 sigma = 0.10
 k_values = [5, 10, 20, 50, 100, 200]
 
+# Add noise to input image
 noisyA = addGaussianNoise(A, sigma)
-
+#noisy image
+# Load the noisy image as a grayscale matrix and normalized.
 saveImage(noisyA, "noise/noisy_sigma010.png")
 
+# Build the symmetric matrix B=A^TA
 B_noisy = computeMatrixB(noisyA)
 
+# Full eigen decomposition with the Jacobi method.
 noisyEigenvalues, noisyEigenvectors = jacobiEigenDecomposition(B_noisy)
 
 noisySingularValues = np.sqrt(np.maximum(noisyEigenvalues, 0))
 
+# Convert noisy eigenvectors of A^T A into the SVD factors A = U Sigma V^T.
 noisyV = noisyEigenvectors
 noisyU = computeLeftSingularVectors(noisyA, noisyV, noisySingularValues)
 noisyVT = noisyV.T
@@ -151,6 +165,7 @@ denoiseResults = []
 for k in k_values:
   print(f"Denoising k = {k}")
 
+  # Lower ranks suppress noise, but ranks that are too low also remove detail.
   denoisedA = reconstructRankK(noisyU, noisySingularValues, noisyVT, k)
 
   mseDenoised = computeMSE(A, denoisedA)
@@ -167,6 +182,7 @@ for k in k_values:
     "PSNR_denoised": psnrDenoised
   })
 
+  # Track the rank that gives the strongest PSNR against the clean image.
   if psnrDenoised > bestPSNR:
     bestPSNR = psnrDenoised
     bestK = k
@@ -184,7 +200,6 @@ denoiseDf["k_optimal"] = bestK
 denoiseDf.to_csv("output/denoise_results.csv", index=False)
 
 print("Saved: output/denoise_results.csv")
-
 plotMetric(
   denoiseDf['k'],
   denoiseDf['PSNR_denoised'],

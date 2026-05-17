@@ -3,6 +3,7 @@ import os
 
 
 def plotMetric(xValues, yValues, xlabel, ylabel, title, outputPath):
+  """Save a simple line plot for a metric measured across k values."""
   os.makedirs(os.path.dirname(outputPath), exist_ok=True)
 
   plt.figure()

@@ -6,9 +6,11 @@ def powerIteration(
     A: np.ndarray,
     tolerance: float = 1e-10
 ) -> tuple[float, np.ndarray]:
+    """Approximate the dominant eigenvalue and eigenvector of A."""
 
     dimension = A.shape[0]
 
+    # Start from a random unit vector
     vector = np.random.rand(dimension)
     vector = vector / np.linalg.norm(vector)
 
@@ -23,6 +25,7 @@ def powerIteration(
 
         newVector = newVector / norm
 
+        # Rayleigh quotient estimates the eigenvalue for the current vector.
         eigenvalue = newVector.T @ A @ newVector
 
         if abs(eigenvalue - oldEigenvalue) < tolerance:
@@ -39,6 +42,7 @@ def powerEigenDecomposition(
     k: int,
     tolerance: float = 1e-10
 ) -> tuple[np.ndarray, np.ndarray]:
+    """Compute the top k eigenpairs using power iteration and deflation."""
 
     temp = A.copy().astype(float)
 
@@ -51,6 +55,7 @@ def powerEigenDecomposition(
         eigenvalues.append(eigenvalue)
         eigenvectors.append(eigenvector)
 
+        # Deflation removes the eigenpair already found before the next pass.
         temp = temp - eigenvalue * np.outer(eigenvector, eigenvector)
 
     eigenvalues = np.array(eigenvalues)
